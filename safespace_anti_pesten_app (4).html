@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeSpace - Anti-pesten app</title>
+  <style>
+    :root {
+      --panel: rgba(255, 252, 247, 0.92);
+      --pink: #ef7890;
+      --pink-soft: #ffe2e8;
+      --beige: #f7eadb;
+      --beige-dark: #ead7c5;
+      --text: #513a32;
+      --muted: #8a6e63;
+      --shadow: 0 16px 40px rgba(116, 76, 61, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 10%, #ffe4ea 0, transparent 30%), radial-gradient(circle at 90% 20%, #f5dfc9 0, transparent 32%), linear-gradient(135deg, #fff7f0, #ffeef2);
+      color: var(--text);
+    }
+
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+    aside {
+      padding: 28px 24px;
+      background: rgba(255, 246, 237, 0.78);
+      border-right: 1px solid rgba(146, 96, 78, 0.1);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(14px);
+    }
+
+    .side-nav { display: grid; gap: 12px; margin-top: 82px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 15px 18px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255,255,255,0.78);
+      color: var(--pink);
+      box-shadow: 0 10px 24px rgba(116, 76, 61, 0.09);
+      transform: translateX(3px);
+    }
+
+    .icon { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; }
+    .badge { margin-left: auto; background: var(--pink); color: white; border-radius: 999px; padding: 5px 10px; font-size: 0.8rem; }
+    .side-bottom { text-align: center; line-height: 1.8; font-size: 1.05rem; padding-bottom: 20px; }
+    .heart-illustration { font-size: 5rem; margin-bottom: 16px; filter: drop-shadow(0 10px 18px rgba(239, 120, 144, 0.2)); }
+
+    main { padding: 0 34px 40px; }
+
+    header {
+      min-height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(146, 96, 78, 0.1);
+      margin-bottom: 20px;
+      gap: 18px;
+    }
+
+    .brand { font-family: Georgia, serif; font-size: 3.4rem; font-weight: 700; letter-spacing: -2px; color: #6a4a3f; }
+    .brand span { color: #ee8194; }
+    .top-message { font-weight: 700; }
+    .profile { display: flex; align-items: center; gap: 14px; font-weight: 800; }
+
+    .round-btn, .avatar {
+      width: 52px; height: 52px; border-radius: 50%; border: none;
+      background: var(--beige); display: grid; place-items: center; position: relative;
+      box-shadow: 0 8px 20px rgba(116, 76, 61, 0.08); cursor: pointer; overflow: hidden;
+    }
+
+    .notif { position: absolute; top: -5px; right: -4px; background: var(--pink); color: white; font-size: 0.75rem; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; }
+    .dashboard { display: grid; gap: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .stat-card, .card, .hero-card, .page-card { background: var(--panel); border: 1px solid rgba(146, 96, 78, 0.12); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .stat-card { display: flex; align-items: center; gap: 22px; padding: 26px 32px; }
+    .big-icon { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; color: white; font-size: 2rem; background: linear-gradient(135deg, #f8a5b4, var(--pink)); }
+    .stat-card strong { display: block; font-size: 2.45rem; line-height: 1; }
+
+    .hero-card { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 28px 34px; background: linear-gradient(100deg, #ffe9ee, #fff8f2); }
+    .hero-left { display: flex; align-items: center; gap: 26px; }
+    .hero-heart { font-size: 4rem; color: var(--pink); }
+    h1 { font-size: 1.8rem; margin-bottom: 5px; }
+    h1, h2, h3 { color: var(--text); }
+    p { color: var(--muted); line-height: 1.55; }
+
+    .btn {
+      border: none; border-radius: 999px; background: linear-gradient(135deg, #f69aac, var(--pink)); color: white;
+      font-weight: 900; padding: 15px 28px; cursor: pointer; font-size: 1rem; box-shadow: 0 12px 26px rgba(239, 120, 144, 0.24); transition: 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .btn.secondary { background: #8f776e; }
+
+    .content-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+    .card, .page-card { padding: 22px; }
+    .page-card { max-width: 960px; margin: 0 auto; padding: 30px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; }
+    .view-all { border: none; background: transparent; color: var(--text); cursor: pointer; font-weight: 800; }
+
+    .postit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .postit { min-height: 132px; padding: 24px 18px 16px; border-radius: 8px; background: #ffe4e8; box-shadow: 0 12px 22px rgba(116, 76, 61, 0.12); transform: rotate(-3deg); position: relative; line-height: 1.45; }
+    .postit:nth-child(2n) { background: #fff0d8; transform: rotate(-2deg); }
+    .postit:nth-child(3n) { background: #ffe1e7; transform: rotate(2deg); }
+    .tape { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 58px; height: 16px; background: rgba(246, 175, 187, 0.65); }
+    .postit small { display: block; text-align: right; margin-top: 8px; color: var(--text); }
+
+    .help-list, .tips-list, .chat-list { display: grid; gap: 9px; }
+    .help-link, .tip-row, .chat-row { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; border: 1px solid rgba(146, 96, 78, 0.12); background: rgba(255,255,255,0.55); text-decoration: none; color: var(--text); }
+    .help-logo { min-width: 74px; font-size: 1.45rem; font-weight: 950; color: #2482c2; }
+    .help-link p, .tip-row p, .chat-row p { font-size: 0.9rem; }
+    .arrow { margin-left: auto; font-size: 1.4rem; color: #9a6d60; }
+    .chat-row { align-items: flex-start; }
+    .chat-avatar, .tip-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--pink-soft); display: grid; place-items: center; flex: 0 0 auto; }
+    .tip-icon { width: 38px; height: 38px; }
+    .chat-meta { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+    .chat-meta small { color: #a28a80; }
+
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    input, textarea, select { width: 100%; padding: 15px 16px; border-radius: 16px; border: 1px solid var(--beige-dark); background: #fffdf9; color: var(--text); font-size: 1rem; outline: none; margin-bottom: 12px; }
+    textarea { min-height: 150px; resize: vertical; }
+    .notice { background: #fff3df; border-left: 5px solid #d69b5f; border-radius: 18px; padding: 16px; margin: 16px 0; color: var(--text); line-height: 1.55; }
+    .full-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 18px; }
+    .floating-panel { display: none; position: fixed; top: 110px; right: 30px; width: 340px; background: rgba(255,252,247,0.98); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); z-index: 200; border: 1px solid rgba(146,96,78,0.12); }
+    .menu-panel { display: none; position: absolute; right: 0; top: 60px; width: 230px; background: rgba(255,252,247,0.98); border-radius: 22px; box-shadow: var(--shadow); padding: 10px; border: 1px solid rgba(146,96,78,0.12); z-index: 100; }
+
+    .dark-mode { background: linear-gradient(135deg, #2d2327, #1e1a1d) !important; color: #f7e9eb !important; }
+    .dark-mode .card, .dark-mode .hero-card, .dark-mode .stat-card, .dark-mode .page-card, .dark-mode .floating-panel, .dark-mode .menu-panel { background: rgba(49,39,44,0.95) !important; color: #f7e9eb !important; border-color: rgba(255,255,255,0.08) !important; }
+    .dark-mode p, .dark-mode h1, .dark-mode h2, .dark-mode h3, .dark-mode strong, .dark-mode .nav-item, .dark-mode .top-message, .dark-mode .brand { color: #f7e9eb !important; }
+    .dark-mode aside { background: rgba(36,30,33,0.9) !important; }
+    .extra-pink { background: linear-gradient(135deg, #ffe4ec, #ffd2dc) !important; }
+    .soft-theme { background: linear-gradient(135deg, #fff8ef, #fff0f4) !important; }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; padding: 16px; }
+      .side-nav { margin-top: 0; grid-template-columns: repeat(3, 1fr); }
+      .side-bottom { display: none; }
+      main { padding: 0 18px 32px; }
+      .stats, .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      header { height: auto; padding: 20px 0; flex-direction: column; text-align: center; }
+      .brand { font-size: 2.6rem; }
+      .stats, .postit-grid, .full-list, .side-nav { grid-template-columns: 1fr; }
+      .hero-card { flex-direction: column; align-items: flex-start; }
+      .btn { width: 100%; }
+      .floating-panel { left: 16px; right: 16px; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <nav class="side-nav">
+        <button class="nav-item active" onclick="showSection('home', this)"><span class="icon">🏠</span>Thuis</button>
+        <button class="nav-item" onclick="showSection('wall', this)"><span class="icon">♡</span>Positieve muur</button>
+        <button class="nav-item" onclick="showSection('help', this)"><span class="icon">🔗</span>Hulp & links</button>
+        <button class="nav-item" onclick="showSection('report', this)"><span class="icon">⚠️</span>Meld iets</button>
+        <button class="nav-item" onclick="showSection('chat', this)"><span class="icon">💬</span>Groepschat <span class="badge" id="sideChatCount">3</span></button>
+        <button class="nav-item" onclick="showSection('tips', this)"><span class="icon">💡</span>Tips</button>
+      </nav>
+      <div class="side-bottom"><div class="heart-illustration">🫶</div><p>Je bent niet alleen.</p><p>We zijn er voor jou. 💗</p></div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="brand">Safe<span>Space</span>♡</div>
+        <div class="top-message">Samen maken we het verschil. 💗</div>
+        <div class="profile">
+          <button class="round-btn" onclick="toggleNotifications()">🔔<span class="notif" id="notifCount">3</span></button>
+          <button class="avatar" onclick="showSectionById('profile')"><img id="topAvatarImg" alt="Profielfoto" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%"><span id="topAvatarIcon">👤</span></button>
+          <div style="position:relative">
+            <button class="nav-item" style="padding:12px 16px" onclick="toggleProfileMenu()"><span id="helloName">Hallo!</span>⌄</button>
+            <div id="profileMenu" class="menu-panel">
+              <button class="nav-item" style="width:100%" onclick="showSectionById('profile')">👤 Mijn profiel</button>
+              <button class="nav-item" style="width:100%" onclick="showSectionById('saved')">💗 Opgeslagen</button>
+              <button class="nav-item" style="width:100%" onclick="toggleDarkMode()">🌙 Donkere modus</button>
+              <button class="nav-item" style="width:100%" onclick="showSectionById('settings')">⚙️ Instellingen</button>
+              <button class="nav-item" style="width:100%" onclick="showSectionById('wall')">➕ Bericht plaatsen</button>
+              <button class="nav-item" style="width:100%" onclick="clearNotifications()">✅ Meldingen gelezen</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="notificationsPanel" class="floating-panel">
+        <h2 style="margin-bottom:14px">🔔 Meldingen</h2>
+        <div class="chat-list" id="notificationsList">
+          <div class="tip-row"><span class="tip-icon">💬</span><div><strong>Nieuwe chatreactie</strong><p>Luna reageerde op jouw bericht.</p></div></div>
+          <div class="tip-row"><span class="tip-icon">💗</span><div><strong>Positief bericht</strong><p>Iemand plaatste een steunbericht.</p></div></div>
+          <div class="tip-row"><span class="tip-icon">🛡️</span><div><strong>Veiligheidstip</strong><p>Bewaar screenshots van online pesten.</p></div></div>
+        </div>
+      </div>
+
+      <section id="home" class="section active dashboard">
+        <div class="stats">
+          <div class="stat-card"><div class="big-icon">📝</div><div><strong id="storyCount">0</strong><span>Verhalen<br>geplaatst</span></div></div>
+          <div class="stat-card"><div class="big-icon">💬</div><div><strong id="chatCount">0</strong><span>Chat berichten<br>gestuurd</span></div></div>
+          <div class="stat-card"><div class="big-icon">💗</div><div><strong id="wallCount">0</strong><span>Berichten op<br>de muur</span></div></div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-left"><div class="hero-heart">♥</div><div><h1>Word je gepest?</h1><p>Doe hier je verhaal. Wij luisteren.</p></div></div>
+          <button class="btn" onclick="openStoryMode()">Doe hier je verhaal →</button>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-head"><h2>💗 Positieve muur</h2><button class="view-all" onclick="showSectionById('wall')">Bekijk alles →</button></div>
+            <div class="postit-grid" id="miniWallPosts"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>🔗 Hulp & links</h2><button class="view-all" onclick="showSectionById('help')">Bekijk alles →</button></div>
+            <div class="help-list">
+              <a class="help-link" href="https://www.awel.be" target="_blank"><span class="help-logo">awel</span><div><strong>Awel</strong><p>Voor jongeren met vragen en verhalen.</p></div><span class="arrow">›</span></a>
+              <a class="help-link" href="https://www.watwat.be" target="_blank"><span class="help-logo" style="color:#58b6a6">WAT<br>WAT</span><div><strong>WAT WAT</strong><p>Antwoord op al je vragen.</p></div><span class="arrow">›</span></a>
+              <a class="help-link" href="https://www.clbchat.be" target="_blank"><span class="help-logo" style="color:#f0a020">CLB</span><div><strong>CLB</strong><p>Centra voor leerlingenbegeleiding.</p></div><span class="arrow">›</span></a>
+              <a class="help-link" href="https://www.tele-onthaal.be" target="_blank"><span class="help-logo" style="color:#62b8b0">106</span><div><strong>Tele-Onthaal</strong><p>Bel of chat anoniem en gratis.</p></div><span class="arrow">›</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-head"><h2>💬 Groepschat <span class="badge" id="chatBadge">3</span></h2><button class="btn" onclick="showSectionById('chat')">Naar de chat →</button></div>
+            <div class="chat-list" id="miniChat"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>💡 Tips voor jou</h2><button class="view-all" onclick="showSectionById('tips')">Bekijk alle tips →</button></div>
+            <div class="tips-list">
+              <div class="tip-row"><span class="tip-icon">🗣️</span><div><strong>Praat erover</strong><p>Vertel het aan iemand die je vertrouwt.</p></div><span class="arrow">›</span></div>
+              <div class="tip-row"><span class="tip-icon">🛡️</span><div><strong>Het is niet jouw schuld</strong><p>Pesten zegt iets over de pester, niet over jou.</p></div><span class="arrow">›</span></div>
+              <div class="tip-row"><span class="tip-icon">📸</span><div><strong>Bewaar bewijs</strong><p>Screenshots, berichten, namen en datums.</p></div><span class="arrow">›</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="wall" class="section">
+        <div class="page-card">
+          <h1>Positieve muur 💗</h1>
+          <p>Laat een lief, sterk of hoopvol bericht achter voor iemand die het nodig heeft.</p>
+          <div class="notice">Je naam is optioneel. Een positief bericht kan iemands dag zachter maken.</div>
+          <input id="wallName" placeholder="Naam, optioneel" />
+          <textarea id="wallMessage" placeholder="Schrijf hier je positieve bericht..."></textarea>
+          <button class="btn" onclick="addWallPost()">Plaats bericht</button>
+          <button class="btn secondary" onclick="clearWallPosts()" style="margin-top:8px">Muur leegmaken</button>
+          <div class="postit-grid full-list" id="wallPosts"></div>
+        </div>
+      </section>
+
+      <section id="help" class="section">
+        <div class="page-card">
+          <h1>Hulp & links 🔗</h1><p>Hier vind je plekken waar je veilig terechtkunt.</p>
+          <div class="help-list" style="margin-top:18px">
+            <a class="help-link" href="https://www.awel.be" target="_blank"><span class="help-logo">awel</span><div><strong>Awel</strong><p>Voor kinderen en jongeren die willen praten of chatten.</p></div><span class="arrow">›</span></a>
+            <a class="help-link" href="https://www.watwat.be" target="_blank"><span class="help-logo" style="color:#58b6a6">WAT<br>WAT</span><div><strong>WAT WAT</strong><p>Info over pesten, gevoelens, school en hulp zoeken.</p></div><span class="arrow">›</span></a>
+            <a class="help-link" href="https://www.clbchat.be" target="_blank"><span class="help-logo" style="color:#f0a020">CLB</span><div><strong>CLB-chat</strong><p>Praat met iemand van het CLB over school of welzijn.</p></div><span class="arrow">›</span></a>
+            <a class="help-link" href="https://www.tele-onthaal.be" target="_blank"><span class="help-logo" style="color:#62b8b0">106</span><div><strong>Tele-Onthaal</strong><p>Bel 106 of chat online, anoniem en gratis.</p></div><span class="arrow">›</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="report" class="section">
+        <div class="page-card">
+          <h1>Meld iets ⚠️</h1>
+          <div class="notice">Deze demo stuurt niets echt door. In een echte app zou dit veilig naar een vertrouwenspersoon, leerkracht of CLB gaan.</div>
+          <select id="reportType"><option>Ik word gepest</option><option>Iemand anders wordt gepest</option><option>Ik zag online pestgedrag</option><option>Ik wil anoniem iets melden</option></select>
+          <textarea id="reportText" placeholder="Vertel hier rustig jouw verhaal..."></textarea>
+          <button class="btn" onclick="submitReport()">Melding bewaren</button>
+          <div id="reportResult"></div>
+        </div>
+      </section>
+
+      <section id="chat" class="section">
+        <div class="page-card">
+          <h1>Groepschat 💬</h1>
+          <div class="notice">Deze chat is een demo. In een echte app zou een moderator meekijken zodat iedereen veilig blijft.</div>
+          <input id="chatName" placeholder="Naam, optioneel" />
+          <textarea id="chatMessage" placeholder="Schrijf je bericht aan de groep..."></textarea>
+          <button class="btn" onclick="addChatMessage()">Verstuur bericht</button>
+          <button class="btn secondary" onclick="clearChatMessages()" style="margin-top:8px">Chat leegmaken</button>
+          <div class="chat-list" id="chatMessages" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <section id="tips" class="section">
+        <div class="page-card">
+          <h1>Tips als je gepest wordt 💡</h1><p>Je hoeft dit niet alleen te dragen. Deze tips kunnen helpen.</p>
+          <div class="full-list">
+            <div class="tip-row"><span class="tip-icon">🗣️</span><div><strong>Praat met iemand</strong><p>Vertel het aan een ouder, leerkracht, vriend of CLB-medewerker.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">📸</span><div><strong>Bewaar bewijs</strong><p>Maak screenshots en noteer wat er gebeurde.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">🧘</span><div><strong>Reageer rustig</strong><p>Terug kwetsen maakt het vaak erger. Zoek steun.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">🚫</span><div><strong>Blokkeer online pesters</strong><p>Je mag iemand blokkeren en rapporteren.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">🤝</span><div><strong>Blijf bij veilige mensen</strong><p>Zoek mensen waarbij je jezelf mag zijn.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">💗</span><div><strong>Het is niet jouw schuld</strong><p>Niemand verdient het om gepest te worden.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile" class="section">
+        <div class="page-card">
+          <h1>Profiel aanpassen ✏️</h1>
+          <p>Pas hier je naam en profielfoto aan.</p>
+          <div style="display:flex; gap:24px; align-items:center; flex-wrap:wrap; margin-top:24px">
+            <div style="text-align:center">
+              <label for="photoUpload" style="width:130px; height:130px; border-radius:50%; background:var(--pink-soft); display:grid; place-items:center; overflow:hidden; cursor:pointer; box-shadow:var(--shadow)">
+                <img id="profileAvatarImg" alt="Profielfoto" style="display:none;width:100%;height:100%;object-fit:cover">
+                <span id="profileAvatarIcon" style="font-size:3rem">👤</span>
+              </label>
+              <input type="file" id="photoUpload" accept="image/*" style="display:none" onchange="uploadProfilePhoto(event)">
+              <p style="margin-top:10px">Klik op de foto om te wijzigen</p>
+            </div>
+            <div style="flex:1; min-width:260px">
+              <h2 id="profileDisplayName" style="margin-bottom:10px">Anonieme gebruiker</h2>
+              <label style="font-weight:800; display:block; margin-bottom:8px">Jouw naam of bijnaam</label>
+              <input id="profileNameInput" type="text" placeholder="Bijvoorbeeld Luna of Max" />
+              <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px">
+                <button class="btn" onclick="saveProfileName()">Naam opslaan</button>
+                <button class="btn" onclick="document.getElementById('photoUpload').click()">Foto kiezen</button>
+                <button class="btn secondary" onclick="resetProfile()">Reset profiel</button>
+              </div>
+            </div>
+          </div>
+          <div class="full-list" style="margin-top:26px">
+            <div class="tip-row"><span class="tip-icon">💗</span><div><strong>Positieve berichten</strong><p><span id="profileWallCount">0</span> steunberichten geplaatst.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">💬</span><div><strong>Chatberichten</strong><p><span id="profileChatCount">0</span> berichten gestuurd.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">🛡️</span><div><strong>Privacy</strong><p>Je mag altijd anoniem blijven.</p></div></div>
+            <div class="tip-row"><span class="tip-icon">⭐</span><div><strong>Status</strong><p>Actieve SafeSpace gebruiker.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="saved" class="section">
+        <div class="page-card">
+          <h1>Opgeslagen berichten 💗</h1><p>Bewaar hier zinnen die je kracht geven.</p>
+          <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap"><input id="savedInput" placeholder="Schrijf een zin die je wilt bewaren..." style="flex:1; min-width:250px; margin-bottom:0"><button class="btn" onclick="addSavedMessage()">Opslaan</button></div>
+          <div class="chat-list" id="savedList" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="section">
+        <div class="page-card">
+          <h1>Instellingen ⚙️</h1>
+          <div class="chat-list" style="margin-top:18px">
+            <div class="tip-row"><span class="tip-icon">🌙</span><div><strong>Donkere modus</strong><p>Zet een rustiger donker thema aan of uit.</p></div><button class="btn" onclick="toggleDarkMode()">Wissel</button></div>
+            <div class="tip-row"><span class="tip-icon">🔔</span><div><strong>Meldingen</strong><p id="notificationStatus">Meldingen staan aan.</p></div><button class="btn" onclick="toggleNotificationSetting()">Aan/uit</button></div>
+            <div class="tip-row"><span class="tip-icon">🛡️</span><div><strong>Privacy modus</strong><p id="privacyStatus">Je naam wordt getoond als je die invult.</p></div><button class="btn" onclick="togglePrivacyMode()">Aan/uit</button></div>
+            <div class="tip-row"><span class="tip-icon">🎨</span><div><strong>Thema</strong><p>Kies een extra zachte of extra roze uitstraling.</p></div><button class="btn" onclick="setTheme('soft')">Zacht</button><button class="btn" onclick="setTheme('pink')">Roze</button></div>
+            <div class="tip-row"><span class="tip-icon">🧹</span><div><strong>Demo resetten</strong><p>Zet profiel, berichten, foto en instellingen terug naar standaard.</p></div><button class="btn secondary" onclick="resetAll()">Reset</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultPosts = [
+      ['Jij bent sterker dan je denkt. 💪', 'Anoniem'],
+      ['Fouten maken hoort bij groeien. Blijf jezelf! ✨', 'Lotte'],
+      ['Iedereen is uniek op zijn eigen mooie manier. 💖', 'Noor'],
+      ['Kies voor respect, altijd.', 'Sam'],
+      ['Een vriendelijk woord kan iemands dag veranderen. 😊', 'Mila'],
+      ['Samen staan we sterker tegen pesten! 🤝', 'Jonas']
+    ];
+
+    const defaultChat = [
+      ['Luna', 'Vandaag 14:32', 'Hey allemaal, hoe gaat het met jullie vandaag? 💗'],
+      ['Max', 'Vandaag 14:33', 'Goed hier! Vergeet niet: jij bent belangrijk! ✨'],
+      ['SafeSpace', 'Vandaag 14:35', 'Praat met iemand als het te zwaar wordt. Je bent niet alleen.']
+    ];
+
+    const defaultSaved = [
+      ['Iedereen is uniek.', 'Bewaard van de positieve muur.'],
+      ['Jij bent belangrijk.', 'Bewaard uit de groepschat.']
+    ];
+
+    function getData(key, fallback) {
+      return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function showSection(id, button) {
+      document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      if (button) button.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showSectionById(id) {
+      const button = Array.from(document.querySelectorAll('.nav-item')).find(btn => btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + id + "'"));
+      showSection(id, button);
+    }
+
+    function createPostit(message, name) {
+      const post = document.createElement('div');
+      post.className = 'postit';
+      post.innerHTML = '<span class="tape"></span>' + escapeHtml(message) + '<small>– ' + escapeHtml(name) + '</small>';
+      return post;
+    }
+
+    function createChatRow(name, time, message) {
+      const row = document.createElement('div');
+      row.className = 'chat-row';
+      row.innerHTML = '<div class="chat-avatar">👤</div><div><div class="chat-meta"><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(time) + '</small></div><p>' + escapeHtml(message) + '</p></div>';
+      return row;
+    }
+
+    function renderAll() {
+      const posts = getData('safeSpaceWallPosts', defaultPosts);
+      const chat = getData('safeSpaceChatMessages', defaultChat);
+      const saved = getData('safeSpaceSavedMessages', defaultSaved);
+      const stories = Number(localStorage.getItem('safeSpaceStories') || 0);
+
+      document.getElementById('wallPosts').innerHTML = '';
+      document.getElementById('miniWallPosts').innerHTML = '';
+      posts.forEach(([msg, name], index) => {
+        document.getElementById('wallPosts').appendChild(createPostit(msg, name));
+        if (index < 6) document.getElementById('miniWallPosts').appendChild(createPostit(msg, name));
+      });
+
+      document.getElementById('chatMessages').innerHTML = '';
+      document.getElementById('miniChat').innerHTML = '';
+      chat.forEach(([name, time, msg], index) => {
+        document.getElementById('chatMessages').appendChild(createChatRow(name, time, msg));
+        if (index < 3) document.getElementById('miniChat').appendChild(createChatRow(name, time, msg));
+      });
+
+      document.getElementById('savedList').innerHTML = '';
+      saved.forEach(([title, desc], index) => {
+        const row = document.createElement('div');
+        row.className = 'tip-row';
+        row.innerHTML = '<span class="tip-icon">💗</span><div><strong>' + escapeHtml(title) + '</strong><p>' + escapeHtml(desc) + '</p></div><button class="view-all" onclick="removeSavedMessage(' + index + ')">Verwijder</button>';
+        document.getElementById('savedList').appendChild(row);
+      });
+
+      document.getElementById('wallCount').textContent = posts.length;
+      document.getElementById('profileWallCount').textContent = posts.length;
+      document.getElementById('chatCount').textContent = chat.length;
+      document.getElementById('profileChatCount').textContent = chat.length;
+      document.getElementById('chatBadge').textContent = chat.length;
+      document.getElementById('sideChatCount').textContent = chat.length;
+      document.getElementById('storyCount').textContent = stories;
+    }
+
+    function addWallPost() {
+      const name = document.getElementById('wallName').value.trim() || 'Anoniem';
+      const message = document.getElementById('wallMessage').value.trim();
+      if (!message) return alert('Schrijf eerst een berichtje.');
+      const posts = getData('safeSpaceWallPosts', defaultPosts);
+      posts.unshift([message, name]);
+      saveData('safeSpaceWallPosts', posts);
+      document.getElementById('wallName').value = '';
+      document.getElementById('wallMessage').value = '';
+      renderAll();
+    }
+
+    function addChatMessage() {
+      const name = document.getElementById('chatName').value.trim() || 'Anoniem';
+      const message = document.getElementById('chatMessage').value.trim();
+      if (!message) return alert('Schrijf eerst een chatbericht.');
+      const chat = getData('safeSpaceChatMessages', defaultChat);
+      chat.push([name, 'Net geplaatst', message]);
+      saveData('safeSpaceChatMessages', chat);
+      document.getElementById('chatName').value = '';
+      document.getElementById('chatMessage').value = '';
+      renderAll();
+    }
+
+    function submitReport() {
+      const text = document.getElementById('reportText').value.trim();
+      const type = document.getElementById('reportType').value;
+      if (!text) return alert('Vertel kort wat er gebeurd is.');
+      const stories = Number(localStorage.getItem('safeSpaceStories') || 0) + 1;
+      localStorage.setItem('safeSpaceStories', stories);
+      document.getElementById('reportText').value = '';
+      document.getElementById('reportResult').innerHTML = '<div class="notice"><strong>Je verhaal is bewaard als demo.</strong><br>Soort melding: ' + escapeHtml(type) + '. Praat hiermee ook met iemand die je vertrouwt.</div>';
+      renderAll();
+    }
+
+    function openStoryMode() {
+      showSectionById('report');
+      const box = document.getElementById('reportText');
+      box.focus();
+      box.placeholder = 'Doe hier je verhaal... Wat is er gebeurd? Wanneer gebeurde het? Hoe voel je je erbij?';
+      document.getElementById('reportResult').innerHTML = '<div class="notice">Neem je tijd ❤️ Schrijf wat je kwijt wilt. Je hoeft dit niet alleen te dragen.</div>';
+    }
+
+    function clearWallPosts() {
+      if (confirm('Wil je de positieve muur leegmaken?')) {
+        saveData('safeSpaceWallPosts', []);
+        renderAll();
+      }
+    }
+
+    function clearChatMessages() {
+      if (confirm('Wil je de chat leegmaken?')) {
+        saveData('safeSpaceChatMessages', []);
+        renderAll();
+      }
+    }
+
+    function addSavedMessage() {
+      const input = document.getElementById('savedInput');
+      const text = input.value.trim();
+      if (!text) return alert('Schrijf eerst iets om te bewaren.');
+      const saved = getData('safeSpaceSavedMessages', defaultSaved);
+      saved.unshift([text, 'Zelf toegevoegd.']);
+      saveData('safeSpaceSavedMessages', saved);
+      input.value = '';
+      renderAll();
+    }
+
+    function removeSavedMessage(index) {
+      const saved = getData('safeSpaceSavedMessages', defaultSaved);
+      saved.splice(index, 1);
+      saveData('safeSpaceSavedMessages', saved);
+      renderAll();
+    }
+
+    function toggleNotifications() {
+      const panel = document.getElementById('notificationsPanel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function clearNotifications() {
+      document.getElementById('notifCount').textContent = '0';
+      document.getElementById('notificationsList').innerHTML = '<div class="notice">Je hebt alle meldingen gelezen ✅</div>';
+      localStorage.setItem('safeSpaceNotifCount', '0');
+    }
+
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profileMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function saveProfileName() {
+      const name = document.getElementById('profileNameInput').value.trim() || 'Anonieme gebruiker';
+      localStorage.setItem('safeSpaceName', name);
+      applyProfileName(name);
+    }
+
+    function applyProfileName(name) {
+      const privacy = localStorage.getItem('safeSpacePrivacy') === 'yes';
+      const shownName = privacy ? 'Anoniem' : name;
+      document.getElementById('profileDisplayName').textContent = shownName;
+      document.getElementById('helloName').textContent = shownName === 'Anonieme gebruiker' ? 'Hallo!' : 'Hallo, ' + shownName + '!';
+      document.getElementById('profileNameInput').value = name === 'Anonieme gebruiker' ? '' : name;
+    }
+
+    function uploadProfilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem('safeSpacePhoto', e.target.result);
+        applyProfilePhoto(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyProfilePhoto(src) {
+      ['profileAvatarImg', 'topAvatarImg'].forEach(id => {
+        const img = document.getElementById(id);
+        img.src = src;
+        img.style.display = 'block';
+      });
+      document.getElementById('profileAvatarIcon').style.display = 'none';
+      document.getElementById('topAvatarIcon').style.display = 'none';
+    }
+
+    function resetProfile() {
+      localStorage.removeItem('safeSpaceName');
+      localStorage.removeItem('safeSpacePhoto');
+      applyProfileName('Anonieme gebruiker');
+      ['profileAvatarImg', 'topAvatarImg'].forEach(id => {
+        const img = document.getElementById(id);
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      });
+      document.getElementById('profileAvatarIcon').style.display = 'inline';
+      document.getElementById('topAvatarIcon').style.display = 'inline';
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('safeSpaceDarkMode', document.body.classList.contains('dark-mode') ? 'yes' : 'no');
+    }
+
+    function toggleNotificationSetting() {
+      const current = localStorage.getItem('safeSpaceNotifications') !== 'off';
+      localStorage.setItem('safeSpaceNotifications', current ? 'off' : 'on');
+      document.getElementById('notificationStatus').textContent = current ? 'Meldingen staan uit.' : 'Meldingen staan aan.';
+    }
+
+    function togglePrivacyMode() {
+      const current = localStorage.getItem('safeSpacePrivacy') === 'yes';
+      localStorage.setItem('safeSpacePrivacy', current ? 'no' : 'yes');
+      document.getElementById('privacyStatus').textContent = current ? 'Je naam wordt getoond als je die invult.' : 'Privacy modus staat aan: je blijft anoniem.';
+      applyProfileName(localStorage.getItem('safeSpaceName') || 'Anonieme gebruiker');
+    }
+
+    function setTheme(theme) {
+      document.body.classList.remove('extra-pink', 'soft-theme');
+      document.body.classList.add(theme === 'pink' ? 'extra-pink' : 'soft-theme');
+      localStorage.setItem('safeSpaceTheme', theme);
+    }
+
+    function resetAll() {
+      if (!confirm('Alles resetten?')) return;
+      localStorage.clear();
+      document.body.classList.remove('dark-mode', 'extra-pink', 'soft-theme');
+      document.getElementById('notifCount').textContent = '3';
+      document.getElementById('notificationStatus').textContent = 'Meldingen staan aan.';
+      document.getElementById('privacyStatus').textContent = 'Je naam wordt getoond als je die invult.';
+      resetProfile();
+      renderAll();
+    }
+
+    function loadSavedSettings() {
+      const name = localStorage.getItem('safeSpaceName') || 'Anonieme gebruiker';
+      const photo = localStorage.getItem('safeSpacePhoto');
+      const dark = localStorage.getItem('safeSpaceDarkMode');
+      const theme = localStorage.getItem('safeSpaceTheme');
+      const notifications = localStorage.getItem('safeSpaceNotifications');
+      const privacy = localStorage.getItem('safeSpacePrivacy');
+      const notifCount = localStorage.getItem('safeSpaceNotifCount');
+
+      applyProfileName(name);
+      if (photo) applyProfilePhoto(photo);
+      if (dark === 'yes') document.body.classList.add('dark-mode');
+      if (theme) setTheme(theme);
+      if (notifications === 'off') document.getElementById('notificationStatus').textContent = 'Meldingen staan uit.';
+      if (privacy === 'yes') document.getElementById('privacyStatus').textContent = 'Privacy modus staat aan: je blijft anoniem.';
+      if (notifCount === '0') clearNotifications();
+    }
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('profileMenu');
+      const notif = document.getElementById('notificationsPanel');
+      if (!e.target.closest('.profile')) menu.style.display = 'none';
+      if (!e.target.closest('.round-btn') && !e.target.closest('#notificationsPanel')) notif.style.display = 'none';
+    });
+
+    function escapeHtml(text) {
+      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    renderAll();
+    loadSavedSettings();
+  </script>
+</body>
+</html>
